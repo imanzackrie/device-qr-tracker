@@ -30,6 +30,31 @@ Because the page is public, I treat it as trusting nothing. The Supabase key bak
 
 I wrote up the model in [docs/SECURITY.md](docs/SECURITY.md), including a one-line self-test you can paste into the browser console to prove the lockdown works.
 
+## Security
+
+I treated this as if it were exposed to the internet from day one — because it is. The front end is public and trusted with nothing; every real control is server-side and layered, so no single slip exposes data.
+
+| Layer | Measure |
+|-------|---------|
+| **Authentication** | Supabase Auth (email + password), public sign-ups disabled, leaked-password protection, 2FA on admin accounts |
+| **Authorisation** | Row-Level Security on every table; an `is_it_staff()` allowlist check means only approved IT staff get rows. The allowlist table itself has no API policy; views use `security_invoker` so they can't bypass RLS; `anon` is revoked |
+| **Transport** | HTTPS/TLS everywhere + HSTS |
+| **Browser hardening** | Content-Security-Policy, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` (shipped in `_headers`) |
+| **Injection / XSS** | All output HTML-escaped, CSP as a second layer, parameterised DB queries |
+| **Keys** | Only the public anon key is in the app; the secret key never leaves the server or touches this repo |
+| **Backups** | Nightly off-platform plain-text export, one-file restore |
+
+**The headline:** an attacker can have the code, the API URL and the public key — the standard self-test below still returns an empty list.
+
+```js
+// signed out, in the browser console:
+fetch("https://YOUR-PROJECT.supabase.co/rest/v1/all_devices?select=*",
+  { headers: { apikey: "YOUR-ANON-KEY" } }).then(r => r.json()).then(console.log)
+// → []   (Row-Level Security blocks anyone who isn't signed-in IT staff)
+```
+
+The full write-up — threat model, every layer, and a hardening checklist — is in **[docs/SECURITY.md](docs/SECURITY.md)**.
+
 ## Features
 
 | | |
