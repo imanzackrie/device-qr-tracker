@@ -1,5 +1,7 @@
 # Device QR Tracker
 
+> *Scan a sticker, find the laptop. Built because our Excel sheet gained sentience and started lying to us.*
+
 A lightweight web app for keeping track of company computers. Every PC, laptop and printer gets a QR sticker — scan it with a phone and you instantly see what the device is, which branch it's at, who's using it, its licence status and its hardware details. You can also check devices in and out when someone borrows one, print QR labels, and export the whole inventory to Excel.
 
 I built this for the IT team at the company I work at. We run it across several branches and it tracks the whole fleet of machines.
@@ -18,11 +20,7 @@ I wanted something I could pull out on my phone, scan a sticker, and get the ans
 
 It's a single-page web app. There's no server of my own to run or maintain — the page is static files on a CDN, and all the data lives in a Supabase (Postgres) database. The page loads the device list straight from the database over HTTPS and writes changes back the same way.
 
-```
-Phone / PC  ─────►  Static host (the web app)
-                        │
-                        └─────►  Supabase  (Postgres + Auth + Row Level Security)
-```
+![Architecture](screenshots/architecture.png)
 
 The QR stickers just hold the device's asset tag (e.g. `AC-HQ-PC01`). Any phone camera can read that as plain text, and inside the app the scanner pulls up the full live record.
 
