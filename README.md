@@ -18,11 +18,15 @@ I wanted something I could pull out on my phone, scan a sticker, and get the ans
 
 ## How it works
 
-It's a single-page web app. There's no server of my own to run or maintain — the page is static files on a CDN, and all the data lives in a Supabase (Postgres) database. The page loads the device list straight from the database over HTTPS and writes changes back the same way.
+Here's roughly how I drew it out when I was figuring it out:
 
-![Architecture](screenshots/architecture.png)
+![How it works](screenshots/how-it-works.png)
 
 The QR stickers just hold the device's asset tag (e.g. `AC-HQ-PC01`). Any phone camera can read that as plain text, and inside the app the scanner pulls up the full live record.
+
+Under the hood it's a single-page web app — no server of my own to run or babysit. The page is static files on a CDN, and all the data lives in a Supabase (Postgres) database. The page loads the device list straight from the database over HTTPS and writes changes back the same way.
+
+![Architecture](screenshots/architecture.png)
 
 ### The design decision I'm most happy with: security lives in the database
 
@@ -54,6 +58,19 @@ fetch("https://YOUR-PROJECT.supabase.co/rest/v1/all_devices?select=*",
 ```
 
 The full write-up — threat model, every layer, and a hardening checklist — is in **[docs/SECURITY.md](docs/SECURITY.md)**.
+
+## Design
+
+Before writing any code I sketched the three screens that matter, because the whole point was to use this one-handed on a phone while standing next to a dusty PC. So everything had to be thumb-reachable and readable at a glance.
+
+![Design draft](screenshots/design-draft.png)
+
+A few things I decided early and stuck with:
+
+- **Status is a colour, not a word** — green / amber / red, so you get the answer before you've read anything.
+- **Filter chips instead of dropdowns** — faster to tap, and you can see every option at once.
+- **Everything about a device on one scroll** — no tabs to dig through.
+- **One main action per screen** — the important button is obvious, everything else stays quiet.
 
 ## Features
 
