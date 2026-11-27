@@ -1,4 +1,4 @@
--- the company Device QR Tracker - database schema
+-- Device QR Tracker - database schema
 -- TESTING MODE policies: anyone with the anon key can read/edit. Tighten before real use.
 
 -- One table per branch (named after the Excel sheets) + a combined read-only view for the app.

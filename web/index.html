@@ -600,7 +600,7 @@ async function load(){
   render(); renderCheck();
   const h = decodeURIComponent(location.hash.slice(1)); if (h && !$("#ov").classList.contains("show")) openDevice(h, true);
 }
-/** Supabase returns no error when rules/filters match 0 rows, so make sure a row really changed. */
+// supabase doesn't throw when the rules match 0 rows, so double-check something actually changed
 function mustChange(res, what){
   if (res.error) throw res.error;
   if (!res.data || !res.data.length) throw new Error(`${what}: nothing was saved (row not found or no permission).`);
@@ -613,7 +613,7 @@ function qrText(d){
   return `${COMPANY.toUpperCase()}\nID: ${d.id}`;
 }
 function rrect(x,X,Y,W,H,R){ x.beginPath(); if (x.roundRect) x.roundRect(X,Y,W,H,R); else x.rect(X,Y,W,H); }
-/** QR with quiet zone and the the company logo in the middle (error correction Q covers the logo). */
+// qr with a quiet border + the logo dropped in the middle (level Q correction covers it)
 function qrCanvas(d, size){
   const quiet = Math.max(4, Math.round(size*0.06));
   const q = new QRious({ value: qrText(d), size: size - quiet*2, level:"Q", padding:0 }).canvas;
